@@ -1,0 +1,590 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Publicly minimal account metadata for authenticated shoppers.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Shopper display name",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile avatar URL",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last profile update timestamp"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for shopper contact and shipping details.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "houseNumber": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "locality": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "pinCode": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "HAMED'S ROYAL luxury fragrance catalog item.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "genderCategory": {
+          "type": "string",
+          "enum": ["Men's", "Women's", "Unisex"]
+        },
+        "collectionCategory": {
+          "type": "string",
+          "enum": ["Men's Fragrances", "Women's Fragrances", "Unisex Fragrances", "Signature Collection", "Arabian Fragrances"]
+        },
+        "volume": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "price": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "integer"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "verifiedNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "dominantColor": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "packagingStyle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "images": {
+          "type": "array"
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "isBestSeller": {
+          "type": "boolean"
+        },
+        "isNewArrival": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "genderCategory", "collectionCategory", "volume", "price", "stock", "description", "images", "published", "isBestSeller", "isNewArrival", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Fragrance collection category metadata.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "slug", "description", "imageUrl", "displayOrder", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record created during WhatsApp/prepaid checkout.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "customerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "houseNumber": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "locality": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "pinCode": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "fullAddress": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "itemsSummary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "itemCount": {
+          "type": "integer"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "deliveryCharge": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["PREPAID_WHATSAPP"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["awaiting_confirmation", "paid", "failed"]
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "shipped", "delivered", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["orderCode", "customerUid", "customerName", "mobile", "houseNumber", "locality", "city", "state", "pinCode", "fullAddress", "itemsSummary", "itemCount", "subtotal", "deliveryCharge", "totalAmount", "paymentMethod", "paymentStatus", "orderStatus", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item subcollection document under an order.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "volume": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "lineTotal": {
+          "type": "number"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 600
+        }
+      },
+      "required": ["productId", "productName", "volume", "quantity", "unitPrice", "lineTotal", "imageUrl"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review or clearly labeled demo sample review.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "reviewDateLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["authorUid", "customerName", "productId", "productName", "rating", "comment", "reviewDateLabel", "isDemo", "createdAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Authenticated user's persisted shopping bag item.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["productId", "quantity", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Authenticated user's saved wishlist fragrance.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["productId", "createdAt"]
+    },
+    "HomepageSettings": {
+      "title": "HomepageSettings",
+      "description": "Seller-configurable storefront banners, hero videos, and social links.",
+      "type": "object",
+      "properties": {
+        "brandLogoUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "announcementMessages": {
+          "type": "array"
+        },
+        "upperBannerHeadline": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "upperBannerSubtext": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "upperBannerCta": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lowerBannerHeadline": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "lowerBannerSubtext": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "lowerBannerCta": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "heroVideos": {
+          "type": "array"
+        },
+        "midVideoOneUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "midVideoTwoUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "footerVideoUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "instagramHandle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "facebookLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "facebookUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "deliveryCharge": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["upperBannerHeadline", "lowerBannerHeadline", "heroVideos", "instagramUrl", "whatsappNumber", "deliveryCharge", "updatedAt"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Seller-managed promotional campaign record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "subtitle", "active", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Explicit admin authorization entry keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Shopper account profile (owner and admin read/write only)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated shopper PII (phone and shipping address)."
+    },
+    "/users/{userId}/cart/{itemId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "User's persisted shopping cart items."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "User's persisted wishlist fragrances."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Fragrance products catalog."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Fragrance collection categories."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders placed via checkout."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Line items belonging to an order."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer and sample reviews."
+    },
+    "/homepage_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/HomepageSettings" },
+      "description": "Storefront configuration and media slots."
+    },
+    "/promotions/{promoId}": {
+      "schema": { "$ref": "#/entities/Promotion" },
+      "description": "Storefront promotional campaign records."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted admin role registry."
+    }
+  }
+}

@@ -1,0 +1,296 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    background-color: #4B372D;
+    color: #FAF3EA;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: var(--font-serif);
+    font-weight: 500;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   HAMED'S ROYAL – Warm Rusty Rose-Bronze & Polished Champagne Gold Finish
+   ===================================================================== */
+
+.royal-beige-canvas {
+  background-color: #513B30;
+  background-image:
+    radial-gradient(ellipse 92% 52% at 14% 7%, rgba(238, 204, 146, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 78% 46% at 86% 20%, rgba(196, 134, 114, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 88% 50% at 30% 54%, rgba(232, 194, 132, 0.20) 0%, transparent 64%),
+    radial-gradient(ellipse 84% 48% at 76% 84%, rgba(208, 152, 112, 0.22) 0%, transparent 64%),
+    linear-gradient(142deg, #644A3C 0%, #4E382D 36%, #6B4F3F 68%, #4A352A 100%);
+}
+
+.royal-beige-surface {
+  background:
+    radial-gradient(ellipse 108% 78% at 18% 0%, rgba(242, 210, 154, 0.16) 0%, transparent 62%),
+    radial-gradient(ellipse 85% 65% at 88% 100%, rgba(192, 132, 114, 0.14) 0%, transparent 60%),
+    linear-gradient(148deg, rgba(102, 75, 61, 0.92) 0%, rgba(76, 55, 44, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 224, 180, 0.30),
+    0 12px 32px rgba(24, 14, 9, 0.28);
+}
+
+.royal-beige-band {
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 18%, rgba(236, 200, 142, 0.17) 0%, transparent 68%),
+    radial-gradient(ellipse 75% 60% at 20% 80%, rgba(188, 128, 110, 0.14) 0%, transparent 64%),
+    linear-gradient(135deg, rgba(94, 69, 56, 0.64) 0%, rgba(74, 54, 43, 0.72) 52%, rgba(96, 71, 57, 0.64) 100%);
+}
+
+.royal-navbar-mocha {
+  background:
+    radial-gradient(ellipse 75% 120% at 50% 0%, rgba(236, 202, 144, 0.18) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(84, 61, 49, 0.97) 0%, rgba(65, 47, 37, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 224, 182, 0.28),
+    0 10px 28px rgba(22, 13, 8, 0.32);
+}
+
+/* Compact Upper Banners – Soft Warm Muted Peach Rose with Champagne Gold Rim */
+.hero-editorial-banner,
+.upper-peach-rose-banner {
+  background-color: #C08276;
+  background-image:
+    radial-gradient(ellipse 92% 110% at 14% 12%, rgba(255, 232, 210, 0.34) 0%, transparent 58%),
+    radial-gradient(ellipse 78% 96% at 88% 86%, rgba(242, 206, 152, 0.24) 0%, transparent 60%),
+    linear-gradient(138deg, #D39A8D 0%, #C28579 52%, #B27367 100%);
+  border: 1px solid rgba(238, 202, 144, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 224, 0.52),
+    inset 0 -1px 0 rgba(92, 48, 38, 0.20),
+    0 10px 28px rgba(24, 13, 8, 0.26);
+}
+
+/* Floating Bottom Hanging Navigation Bar – Peach Rose & Champagne Gold */
+.floating-peach-nav {
+  background-color: #C28579;
+  background-image:
+    radial-gradient(ellipse 90% 115% at 15% 0%, rgba(255, 234, 214, 0.36) 0%, transparent 58%),
+    radial-gradient(ellipse 80% 100% at 86% 100%, rgba(242, 206, 152, 0.26) 0%, transparent 60%),
+    linear-gradient(138deg, rgba(214, 157, 144, 0.98) 0%, rgba(194, 133, 121, 0.98) 52%, rgba(176, 114, 102, 0.99) 100%);
+  border: 1px solid rgba(242, 208, 152, 0.86);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 228, 0.56),
+    inset 0 -1px 0 rgba(92, 48, 38, 0.22),
+    0 14px 36px rgba(16, 8, 4, 0.44),
+    0 0 20px rgba(235, 198, 138, 0.18);
+}
+
+/* Compact Luxury 3D Card System – Richer Deep Dusty Rose / Antique Rose Gold */
+.dusty-peach-card {
+  background-color: #B8796D;
+  background-image:
+    radial-gradient(ellipse 88% 54% at 18% 12%, rgba(250, 226, 198, 0.28) 0%, transparent 52%),
+    radial-gradient(ellipse 72% 50% at 86% 88%, rgba(232, 192, 142, 0.16) 0%, transparent 58%),
+    linear-gradient(162deg, #CA8E82 0%, #B7796D 52%, #A6685C 100%);
+  border: 1px solid rgba(236, 198, 142, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 226, 0.48),
+    inset 0 -1px 0 rgba(76, 40, 32, 0.24),
+    0 6px 14px rgba(26, 15, 10, 0.20),
+    0 16px 32px -6px rgba(18, 10, 6, 0.34);
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease;
+}
+
+.dusty-peach-card:hover {
+  border-color: rgba(248, 220, 172, 0.94);
+  transform: translate3d(0, -2px, 0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 236, 0.58),
+    inset 0 -1px 0 rgba(76, 40, 32, 0.24),
+    0 0 22px rgba(235, 198, 138, 0.22),
+    0 18px 36px -6px rgba(18, 10, 6, 0.40);
+}
+
+.dusty-peach-lower {
+  background-color: #B7796D;
+  background-image:
+    radial-gradient(ellipse 80% 58% at 18% 18%, rgba(252, 230, 204, 0.26) 0%, transparent 56%),
+    radial-gradient(ellipse 72% 52% at 84% 26%, rgba(238, 200, 148, 0.20) 0%, transparent 58%),
+    radial-gradient(ellipse 82% 55% at 50% 88%, rgba(245, 212, 186, 0.14) 0%, transparent 60%),
+    linear-gradient(172deg, rgba(203, 143, 131, 0.96) 0%, rgba(183, 121, 109, 0.98) 54%, rgba(167, 105, 93, 0.99) 100%);
+  border-top: 1px solid rgba(238, 202, 146, 0.52);
+  box-shadow: inset 0 1px 0 rgba(255, 238, 224, 0.36);
+}
+
+/* 3D Surface Card variant for Editorial / Review Cards */
+.card-3d-shell {
+  background:
+    radial-gradient(ellipse 100% 70% at 18% 0%, rgba(240, 208, 152, 0.16) 0%, transparent 58%),
+    linear-gradient(155deg, #684E3F 0%, #4E392E 100%);
+  border: 1px solid rgba(234, 198, 142, 0.64);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 226, 186, 0.30),
+    inset 0 -1px 0 rgba(36, 22, 16, 0.26),
+    0 6px 14px rgba(24, 14, 9, 0.20),
+    0 16px 32px -6px rgba(18, 10, 6, 0.34);
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease;
+}
+
+.card-3d-shell:hover {
+  border-color: rgba(248, 220, 172, 0.90);
+  transform: translate3d(0, -2px, 0);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 226, 186, 0.40),
+    0 0 22px rgba(235, 198, 138, 0.20),
+    0 18px 36px -6px rgba(18, 10, 6, 0.38);
+}
+
+/* Rich Chocolate Button System Across Entire Application */
+.btn-chocolate {
+  background: linear-gradient(135deg, #5F3A28 0%, #47291B 52%, #331C12 100%);
+  color: #FAF2E8;
+  border: 1px solid rgba(232, 194, 138, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 208, 0.24),
+    0 6px 16px rgba(22, 12, 7, 0.3);
+  border-radius: 0.625rem;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.btn-chocolate:hover:not(:disabled) {
+  filter: brightness(1.1);
+  border-color: rgba(245, 218, 172, 0.88);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 216, 0.32),
+    0 10px 22px rgba(22, 12, 7, 0.38);
+}
+
+.btn-chocolate-secondary {
+  background: linear-gradient(135deg, #4E2E1F 0%, #381F14 100%);
+  color: #FAF2E8;
+  border: 1px solid rgba(232, 194, 138, 0.56);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 202, 0.18),
+    0 4px 12px rgba(22, 12, 7, 0.24);
+  border-radius: 0.625rem;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms ease,
+    border-color 200ms ease;
+}
+
+.btn-chocolate-secondary:hover:not(:disabled) {
+  filter: brightness(1.1);
+  border-color: rgba(245, 218, 172, 0.88);
+  transform: translateY(-1px);
+}
+
+.btn-chocolate-outline {
+  background: linear-gradient(135deg, rgba(84, 51, 35, 0.88) 0%, rgba(58, 34, 23, 0.94) 100%);
+  color: #FAF2E8;
+  border: 1px solid rgba(226, 186, 130, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 206, 0.16),
+    0 4px 10px rgba(22, 12, 7, 0.22);
+  border-radius: 0.625rem;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms ease,
+    border-color 200ms ease;
+}
+
+.btn-chocolate-outline:hover:not(:disabled) {
+  filter: brightness(1.12);
+  color: #FFF8F0;
+  border-color: rgba(245, 218, 172, 0.88);
+  transform: translateY(-1px);
+}
+
+.btn-chocolate-subtle {
+  background: linear-gradient(135deg, #543323 0%, #3E2418 100%);
+  color: #FAF2E8;
+  border: 1px solid rgba(232, 194, 138, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 206, 0.18),
+    0 3px 8px rgba(22, 12, 7, 0.2);
+  border-radius: 0.625rem;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms ease,
+    border-color 200ms ease;
+}
+
+.btn-chocolate-subtle:hover:not(:disabled) {
+  filter: brightness(1.1);
+  border-color: rgba(245, 218, 172, 0.85);
+}
+
+/* Continuous Left-to-Right Seamless Marquee for Top Announcement Bar */
+@keyframes announcementMarqueeLTR {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: announcementMarqueeLTR 52s linear infinite;
+}
+
+.animate-marquee-ltr:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-ltr {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #3B3126;
+}
+::-webkit-scrollbar-thumb {
+  background: #7A6751;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D8B476;
+}

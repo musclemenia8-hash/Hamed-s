@@ -1,0 +1,6 @@
+{
+  "name": "HAMED'S ROYAL – The Art of Luxury",
+  "description": "HAMED'S ROYAL signature Arabian luxury fragrances. Discover curated 50 ML perfumes including AZLAN, ZAYN, RAZEN, and ZAHRA with Pan-India delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
