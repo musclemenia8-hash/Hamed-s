@@ -52,6 +52,55 @@ import {
 
 const GUEST_CART_KEY = 'hameds_royal_guest_cart_v1';
 const GUEST_WISHLIST_KEY = 'hameds_royal_guest_wishlist_v1';
+const CATALOG_CACHE_KEY = 'hameds_royal_catalog_cache_v2';
+const CATALOG_CACHE_TTL_MS = 10 * 60 * 1000;
+
+interface CachedCatalogSnapshot {
+  ts: number;
+  products: Product[];
+  categories: Category[];
+  settings: HomepageSettings;
+  reviews: Review[];
+}
+
+function readCachedCatalog(): CachedCatalogSnapshot | null {
+  try {
+    const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedCatalogSnapshot;
+    if (!parsed || typeof parsed.ts !== 'number') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedCatalog(snapshot: Omit<CachedCatalogSnapshot, 'ts'>): void {
+  try {
+    localStorage.setItem(
+      CATALOG_CACHE_KEY,
+      JSON.stringify({ ...snapshot, ts: Date.now() })
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, ms = 6000): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Network request timed out')), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
 
 export interface CheckoutFormPayload {
   customerName: string;
@@ -73,6 +122,7 @@ interface StoreContextValue {
   user: User | null;
   isAdmin: boolean;
   loadingCatalog: boolean;
+  catalogSyncFailed: boolean;
   isCatalogSeeded: boolean;
   products: Product[];
   allAdminProducts: Product[];
@@ -243,13 +293,32 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
-  const [loadingCatalog, setLoadingCatalog] = useState(true);
+  const initialCache = useMemo(() => readCachedCatalog(), []);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [catalogSyncFailed, setCatalogSyncFailed] = useState(false);
   const [isCatalogSeeded, setIsCatalogSeeded] = useState(false);
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [allAdminProducts, setAllAdminProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
-  const [settings, setSettings] = useState<HomepageSettings>(DEFAULT_HOMEPAGE_SETTINGS);
-  const [reviews, setReviews] = useState<Review[]>(INITIAL_DEMO_REVIEWS);
+  const [products, setProducts] = useState<Product[]>(() =>
+    initialCache?.products?.length ? normalizeProductsList(initialCache.products) : INITIAL_PRODUCTS
+  );
+  const [allAdminProducts, setAllAdminProducts] = useState<Product[]>(() =>
+    initialCache?.products?.length ? normalizeProductsList(initialCache.products) : INITIAL_PRODUCTS
+  );
+  const [categories, setCategories] = useState<Category[]>(() =>
+    initialCache?.categories?.length ? normalizeCategoriesList(initialCache.categories) : INITIAL_CATEGORIES
+  );
+  const [settings, setSettings] = useState<HomepageSettings>(() =>
+    initialCache?.settings
+      ? {
+          ...DEFAULT_HOMEPAGE_SETTINGS,
+          ...initialCache.settings,
+          brandLogoUrl:
+            initialCache.settings.brandLogoUrl?.trim() || UPLOADED_BRAND_LOGO,
+        }
+      : DEFAULT_HOMEPAGE_SETTINGS
+  );
+  const [reviews, setReviews] = useState<Review[]>(() =>
+    initialCache?.reviews?.length ? initialCache.reviews : INITIAL_DEMO_REVIEWS
+  );
 
   const [cart, setCart] = useState<CartEntry[]>(() => {
     try {
@@ -300,58 +369,76 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [toastMessage]);
 
   useEffect(() => {
-    testConnection();
+    const t = setTimeout(() => {
+      testConnection();
+    }, 3500);
+    return () => clearTimeout(t);
   }, []);
 
-  const refreshPublicCatalog = useCallback(async () => {
-    setLoadingCatalog(true);
+  const refreshPublicCatalog = useCallback(async (forceRefresh = false) => {
+    const cached = readCachedCatalog();
+    if (!forceRefresh && cached && Date.now() - cached.ts < CATALOG_CACHE_TTL_MS) {
+      setLoadingCatalog(false);
+      return;
+    }
+
+    setCatalogSyncFailed(false);
     try {
       const prodQuery = query(
         collection(db, 'products'),
         where('published', '==', true),
         limit(50)
       );
-      const prodSnap = await getDocs(prodQuery);
-      if (!prodSnap.empty) {
-        const loaded = prodSnap.docs.map((d) => d.data() as Product);
-        setProducts(normalizeProductsList(loaded));
-        setIsCatalogSeeded(true);
-      } else {
-        setProducts(INITIAL_PRODUCTS);
-        setIsCatalogSeeded(false);
-      }
-
       const catQuery = query(
         collection(db, 'categories'),
         orderBy('displayOrder', 'asc'),
         limit(20)
       );
-      const catSnap = await getDocs(catQuery);
-      if (!catSnap.empty) {
-        setCategories(normalizeCategoriesList(catSnap.docs.map((d) => d.data() as Category)));
-      } else {
-        setCategories(INITIAL_CATEGORIES);
-      }
+      const revQuery = query(collection(db, 'reviews'), limit(50));
 
-      const settingsDoc = await getDoc(doc(db, 'homepage_settings', 'main'));
-      if (settingsDoc.exists()) {
-        const loadedSettings = settingsDoc.data() as HomepageSettings;
-        setSettings({
+      const [prodRes, catRes, settingsRes, revRes] = await withTimeout(
+        Promise.allSettled([
+          getDocs(prodQuery),
+          getDocs(catQuery),
+          getDoc(doc(db, 'homepage_settings', 'main')),
+          getDocs(revQuery),
+        ]),
+        5500
+      );
+
+      let nextProducts = INITIAL_PRODUCTS;
+      let nextCategories = INITIAL_CATEGORIES;
+      let nextSettings = DEFAULT_HOMEPAGE_SETTINGS;
+      let nextReviews = INITIAL_DEMO_REVIEWS;
+
+      if (prodRes.status === 'fulfilled' && !prodRes.value.empty) {
+        nextProducts = normalizeProductsList(prodRes.value.docs.map((d) => d.data() as Product));
+        setIsCatalogSeeded(true);
+      } else if (prodRes.status === 'fulfilled') {
+        setIsCatalogSeeded(false);
+      }
+      setProducts(nextProducts);
+
+      if (catRes.status === 'fulfilled' && !catRes.value.empty) {
+        nextCategories = normalizeCategoriesList(catRes.value.docs.map((d) => d.data() as Category));
+      }
+      setCategories(nextCategories);
+
+      if (settingsRes.status === 'fulfilled' && settingsRes.value.exists()) {
+        const loadedSettings = settingsRes.value.data() as HomepageSettings;
+        nextSettings = {
           ...DEFAULT_HOMEPAGE_SETTINGS,
           ...loadedSettings,
           brandLogoUrl:
             loadedSettings.brandLogoUrl && loadedSettings.brandLogoUrl.trim()
               ? loadedSettings.brandLogoUrl
               : UPLOADED_BRAND_LOGO,
-        });
-      } else {
-        setSettings(DEFAULT_HOMEPAGE_SETTINGS);
+        };
       }
+      setSettings(nextSettings);
 
-      const revQuery = query(collection(db, 'reviews'), limit(50));
-      const revSnap = await getDocs(revQuery);
-      if (!revSnap.empty) {
-        const cleanedReviews = revSnap.docs
+      if (revRes.status === 'fulfilled' && !revRes.value.empty) {
+        const cleanedReviews = revRes.value.docs
           .map((d) => ({
             id: d.id,
             ...(d.data() as Omit<Review, 'id'>),
@@ -360,19 +447,34 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             (r) =>
               !isRemovedProduct(r.productId || '') && !isRemovedProduct(r.productName || '')
           );
-        setReviews(cleanedReviews.length > 0 ? cleanedReviews : INITIAL_DEMO_REVIEWS);
+        nextReviews = cleanedReviews.length > 0 ? cleanedReviews : INITIAL_DEMO_REVIEWS;
+      }
+      setReviews(nextReviews);
+
+      const allFailed =
+        prodRes.status === 'rejected' &&
+        catRes.status === 'rejected' &&
+        settingsRes.status === 'rejected';
+      if (allFailed) {
+        setCatalogSyncFailed(true);
       } else {
-        setReviews(INITIAL_DEMO_REVIEWS);
+        writeCachedCatalog({
+          products: nextProducts,
+          categories: nextCategories,
+          settings: nextSettings,
+          reviews: nextReviews,
+        });
       }
     } catch (error) {
       console.error('Error loading public storefront data:', error);
+      setCatalogSyncFailed(true);
     } finally {
       setLoadingCatalog(false);
     }
   }, []);
 
   useEffect(() => {
-    refreshPublicCatalog();
+    refreshPublicCatalog(false);
   }, [refreshPublicCatalog]);
 
   const loadUserScopedData = useCallback(
@@ -1130,6 +1232,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       user,
       isAdmin,
       loadingCatalog,
+      catalogSyncFailed,
       isCatalogSeeded,
       products,
       allAdminProducts,
@@ -1191,6 +1294,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       user,
       isAdmin,
       loadingCatalog,
+      catalogSyncFailed,
       isCatalogSeeded,
       products,
       allAdminProducts,

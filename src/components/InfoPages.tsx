@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useStore, formatWhatsAppNumberForLink } from '../context/StoreContext';
+import { OptimizedPicture } from './OptimizedPicture';
 
 export const CategoriesPage: React.FC = () => {
   const { categories, navigate } = useStore();
@@ -41,11 +42,10 @@ export const CategoriesPage: React.FC = () => {
             >
               <div className="p-2.5 pb-0">
                 <div className="aspect-[4/3] rounded-[9px] bg-[#2B221B] border border-[#E2BA82]/55 overflow-hidden">
-                  <img
+                  <OptimizedPicture
                     src={cat.imageUrl}
                     alt={cat.name}
-                    referrerPolicy="no-referrer"
-                    decoding="async"
+                    sizes="(max-width: 640px) 92vw, 380px"
                     className={`w-full h-full object-cover ${
                       cat.slug === 'mens-fragrances' || cat.slug === 'womens-fragrances'
                         ? 'object-top'
@@ -96,10 +96,11 @@ export const AboutPage: React.FC = () => {
         </div>
 
         <div className="aspect-video rounded-xl border border-[#D8B476]/35 overflow-hidden shadow-2xl">
-          <img
+          <OptimizedPicture
             src="/assets/aistudio/file_000000009a2c8211abce7cc134b7a092_40f55e05.png"
             alt="HAMED'S ROYAL luxury fragrance showcase"
-            referrerPolicy="no-referrer"
+            priority
+            sizes="(max-width: 1024px) 94vw, 896px"
             className="w-full h-full object-cover"
           />
         </div>

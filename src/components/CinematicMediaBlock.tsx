@@ -1,5 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { HERO_DEFAULT_VIDEOS, HERO_FALLBACK_SLIDES } from '../data/seedDefaults';
+import {
+  getOptimizedImageSet,
+  getOptimizedVideoPoster,
+  getOptimizedVideoSrc,
+  useNetworkQuality,
+} from '../lib/network';
 
 export interface MediaSlide {
   type: 'video' | 'image';
@@ -16,6 +22,7 @@ interface CinematicMediaBlockProps {
   caption?: string;
   label?: string;
   heightClass?: string;
+  priority?: boolean;
 }
 
 export const CinematicMediaBlock: React.FC<CinematicMediaBlockProps> = ({
@@ -27,38 +34,59 @@ export const CinematicMediaBlock: React.FC<CinematicMediaBlockProps> = ({
   caption,
   label,
   heightClass = '',
+  priority = false,
 }) => {
+  const { isSlowConnection, isLowEndDevice } = useNetworkQuality();
+  const skipVideoForSlowNet = isSlowConnection;
+
   const resolvedSlides = useMemo<MediaSlide[]>(() => {
-    if (slides && slides.length > 0) {
-      return slides.filter((s) => Boolean(s.src && s.src.trim()));
-    }
-    const validVideos = videos.filter((u) => Boolean(u && u.trim()));
-    if (validVideos.length > 0) {
-      return validVideos.map((src, idx) => ({
-        type: 'video',
-        src,
-        poster: posterImage || fallbackImages[idx % Math.max(1, fallbackImages.length)],
+    const rawList: MediaSlide[] =
+      slides && slides.length > 0
+        ? slides.filter((s) => Boolean(s.src && s.src.trim()))
+        : videos.filter((u) => Boolean(u && u.trim())).length > 0
+        ? videos
+            .filter((u) => Boolean(u && u.trim()))
+            .map((src, idx) => ({
+              type: 'video',
+              src,
+              poster: posterImage || fallbackImages[idx % Math.max(1, fallbackImages.length)],
+            }))
+        : fallbackImages.map((src) => ({ type: 'image', src }));
+
+    if (skipVideoForSlowNet) {
+      return rawList.map((s, idx) => ({
+        type: 'image',
+        src:
+          s.type === 'image'
+            ? s.src
+            : getOptimizedVideoPoster(
+                s.src,
+                s.poster || posterImage || fallbackImages[idx % Math.max(1, fallbackImages.length)]
+              ),
       }));
     }
-    return fallbackImages.map((src) => ({ type: 'image', src }));
-  }, [slides, videos, fallbackImages, posterImage]);
+
+    return rawList;
+  }, [slides, videos, fallbackImages, posterImage, skipVideoForSlowNet]);
 
   const totalSlides = resolvedSlides.length;
   const [activeIdx, setActiveIdx] = useState(0);
   const [failedVideoMap, setFailedVideoMap] = useState<Record<number, boolean>>({});
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(priority);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
 
-  // Only advance or play videos when block is near/in viewport to ensure ultra-smooth scrolling
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsVisible(entry.isIntersecting);
       },
-      { rootMargin: '180px 0px' }
+      { rootMargin: '120px 0px' }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -74,11 +102,11 @@ export const CinematicMediaBlock: React.FC<CinematicMediaBlockProps> = ({
 
   const safeIdx = totalSlides > 0 ? activeIdx % totalSlides : 0;
 
-  // Play only the active visible video, pause inactive ones, and preload the next slide image
+  // Strictly play ONLY the single active visible video, pause all others
   useEffect(() => {
     videoRefs.current.forEach((vid, idx) => {
       if (!vid) return;
-      if (isVisible && idx === safeIdx && !failedVideoMap[idx]) {
+      if (!skipVideoForSlowNet && isVisible && idx === safeIdx && !failedVideoMap[idx]) {
         try {
           if (vid.currentTime > 0.2 && totalSlides > 1) {
             vid.currentTime = 0;
@@ -91,19 +119,7 @@ export const CinematicMediaBlock: React.FC<CinematicMediaBlockProps> = ({
         vid.pause();
       }
     });
-
-    if (isVisible && totalSlides > 1) {
-      const nextIdx = (safeIdx + 1) % totalSlides;
-      const nextSlide = resolvedSlides[nextIdx];
-      if (nextSlide?.type === 'image') {
-        const pre = new Image();
-        pre.src = nextSlide.src;
-      } else if (nextSlide?.poster) {
-        const pre = new Image();
-        pre.src = nextSlide.poster;
-      }
-    }
-  }, [safeIdx, totalSlides, resolvedSlides, failedVideoMap, isVisible]);
+  }, [safeIdx, totalSlides, failedVideoMap, isVisible, skipVideoForSlowNet]);
 
   return (
     <div
@@ -112,58 +128,67 @@ export const CinematicMediaBlock: React.FC<CinematicMediaBlockProps> = ({
     >
       {resolvedSlides.map((slide, idx) => {
         const isCurrent = idx === safeIdx;
-        const isNext = totalSlides > 1 && idx === (safeIdx + 1) % totalSlides;
-        const isPrev = totalSlides > 1 && idx === (safeIdx - 1 + totalSlides) % totalSlides;
         const isVideoFailed = Boolean(failedVideoMap[idx]);
 
-        if (slide.type === 'video' && !isVideoFailed) {
-          const shouldAttachSource = isCurrent || isNext || isPrev;
+        if (slide.type === 'video' && !isVideoFailed && !skipVideoForSlowNet) {
+          const shouldAttachSource = isVisible && isCurrent;
+          const optimizedVideo = getOptimizedVideoSrc(slide.src);
+          const posterWebp = getOptimizedVideoPoster(
+            slide.src,
+            slide.poster || posterImage || fallbackImages[idx % fallbackImages.length]
+          );
+
           return (
             <video
               key={`vid-${slide.src}-${idx}`}
               ref={(el) => {
                 videoRefs.current[idx] = el;
               }}
-              src={shouldAttachSource ? slide.src : undefined}
-              poster={slide.poster || posterImage || fallbackImages[idx % fallbackImages.length]}
+              src={shouldAttachSource ? optimizedVideo : undefined}
+              poster={posterWebp}
               autoPlay={isCurrent && isVisible}
               muted
               loop
               playsInline
-              preload={isCurrent ? 'auto' : isNext ? 'metadata' : 'none'}
+              preload={shouldAttachSource ? 'metadata' : 'none'}
               onError={() =>
                 setFailedVideoMap((prev) => ({
                   ...prev,
                   [idx]: true,
                 }))
               }
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
-                isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-              }`}
+              className={`absolute inset-0 w-full h-full object-cover ${
+                isLowEndDevice ? '' : 'transition-opacity duration-700 ease-in-out'
+              } ${isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}`}
             />
           );
         }
 
-        const fallbackSrc =
+        const rawFallback =
           slide.type === 'image'
             ? slide.src
-            : slide.poster || posterImage || fallbackImages[idx % fallbackImages.length];
+            : getOptimizedVideoPoster(
+                slide.src,
+                slide.poster || posterImage || fallbackImages[idx % fallbackImages.length]
+              );
+        const opt = getOptimizedImageSet(rawFallback);
+        const imgSrc = isSlowConnection ? opt.thumbWebp : opt.defaultWebp;
 
         return (
           <img
-            key={`img-${fallbackSrc}-${idx}`}
-            src={fallbackSrc}
+            key={`img-${rawFallback}-${idx}`}
+            src={imgSrc}
             alt={caption || "HAMED'S ROYAL signature fragrance showcase"}
             referrerPolicy="no-referrer"
+            loading={priority && idx === 0 ? 'eager' : 'lazy'}
             decoding="async"
-            className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-out ${
-              isCurrent ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-[1.02] z-0 pointer-events-none'
-            }`}
+            className={`absolute inset-0 w-full h-full object-cover ${
+              isLowEndDevice ? '' : 'transition-opacity duration-700 ease-out'
+            } ${isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'}`}
           />
         );
       })}
 
-      {/* Subtle warm beige scrim for readable typography */}
       <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#2F251C]/75 via-transparent to-[#2F251C]/15" />
 
       {(label || caption || totalSlides > 1) && (

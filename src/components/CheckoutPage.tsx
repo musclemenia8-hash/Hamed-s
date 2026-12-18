@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, ExternalLink, Lock } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { OptimizedPicture } from './OptimizedPicture';
 
 export const CheckoutPage: React.FC = () => {
   const {
@@ -412,12 +413,15 @@ export const CheckoutPage: React.FC = () => {
               <div className="space-y-4">
                 {activeLines.map(({ product, quantity }) => (
                   <div key={product.id} className="flex items-center gap-4">
-                    <img
-                      src={product.images[0]}
-                      alt={product.name}
-                      referrerPolicy="no-referrer"
-                      className="w-16 h-14 rounded-lg object-cover bg-[#2D241C] border border-[#E2BA82]/40 shrink-0"
-                    />
+                    <div className="w-16 h-14 rounded-lg overflow-hidden bg-[#2D241C] border border-[#E2BA82]/40 shrink-0">
+                      <OptimizedPicture
+                        src={product.images[0]}
+                        alt={product.name}
+                        thumbOnly
+                        sizes="64px"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-serif-display font-medium text-lg text-[#FAF3EA] truncate">
                         {product.name}

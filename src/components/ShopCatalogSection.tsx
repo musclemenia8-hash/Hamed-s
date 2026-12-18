@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from './ProductCard';
@@ -57,6 +57,15 @@ export const ShopCatalogSection: React.FC<ShopCatalogSectionProps> = ({ standalo
       return Number(b.isNewArrival) - Number(a.isNewArrival);
     });
   }, [products, shopCategoryFilter, shopGenderFilter, shopSearchQuery, shopSortBy]);
+
+  const [visibleCount, setVisibleCount] = useState(6);
+
+  useEffect(() => {
+    setVisibleCount(6);
+  }, [shopCategoryFilter, shopGenderFilter, shopSearchQuery, shopSortBy]);
+
+  const displayedProducts = filteredProducts.slice(0, visibleCount);
+  const hasMoreProducts = filteredProducts.length > visibleCount;
 
   return (
     <section
@@ -165,21 +174,35 @@ export const ShopCatalogSection: React.FC<ShopCatalogSectionProps> = ({ standalo
           </button>
         </div>
       ) : (
-        <div
-          className={`grid grid-cols-1 gap-5 sm:gap-6 mx-auto ${
-            filteredProducts.length === 1
-              ? 'max-w-sm'
-              : filteredProducts.length === 2
-              ? 'sm:grid-cols-2 max-w-3xl'
-              : filteredProducts.length === 3
-              ? 'sm:grid-cols-2 lg:grid-cols-3 max-w-5xl'
-              : 'sm:grid-cols-2 lg:grid-cols-4'
-          }`}
-        >
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <>
+          <div
+            className={`grid grid-cols-1 gap-5 sm:gap-6 mx-auto ${
+              displayedProducts.length === 1
+                ? 'max-w-sm'
+                : displayedProducts.length === 2
+                ? 'sm:grid-cols-2 max-w-3xl'
+                : displayedProducts.length === 3
+                ? 'sm:grid-cols-2 lg:grid-cols-3 max-w-5xl'
+                : 'sm:grid-cols-2 lg:grid-cols-4'
+            }`}
+          >
+            {displayedProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+
+          {hasMoreProducts && (
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 6)}
+                className="btn-chocolate-outline px-6 py-2.5 text-xs font-medium tracking-[0.18em] uppercase cursor-pointer"
+              >
+                Load More Fragrances ({filteredProducts.length - visibleCount} remaining)
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

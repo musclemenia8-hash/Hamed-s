@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { UPLOADED_BRAND_LOGO } from '../data/seedDefaults';
 
+import { OptimizedPicture } from './OptimizedPicture';
+
 interface BrandMarkProps {
   logoUrl?: string;
   compact?: boolean;
@@ -25,10 +27,12 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ logoUrl, compact = false, 
               compact ? 'w-10 h-10' : 'w-12 h-12 sm:w-14 sm:h-14'
             } rounded-lg bg-[#0E0B09] border border-[#D8B476]/75 group-hover:border-[#F0D09A] flex items-center justify-center overflow-hidden shadow-[0_6px_16px_rgba(14,9,6,0.38)] transition-colors shrink-0`}
           >
-            <img
+            <OptimizedPicture
               src={resolvedLogo}
               alt="HAMED'S ROYAL"
-              referrerPolicy="no-referrer"
+              priority={!compact}
+              thumbOnly
+              sizes="64px"
               onError={() => setImgFailed(true)}
               className="w-full h-full object-contain scale-[1.14] transition-transform duration-300 group-hover:scale-[1.18]"
             />

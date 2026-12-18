@@ -1,6 +1,7 @@
 import React from 'react';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { OptimizedPicture } from './OptimizedPicture';
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -85,12 +86,15 @@ export const CartDrawer: React.FC = () => {
                 key={product.id}
                 className="p-3.5 dusty-peach-card rounded-[12px] flex gap-4"
               >
-                <img
-                  src={product.images[0]}
-                  alt={product.name}
-                  referrerPolicy="no-referrer"
-                  className="w-20 h-20 rounded-[9px] object-cover bg-[#241C16] border border-[#F5DCB2]/40 shrink-0"
-                />
+                <div className="w-20 h-20 rounded-[9px] overflow-hidden bg-[#241C16] border border-[#F5DCB2]/40 shrink-0">
+                  <OptimizedPicture
+                    src={product.images[0]}
+                    alt={product.name}
+                    thumbOnly
+                    sizes="80px"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Heart, Minus, Play, Plus, ShoppingBag, ZoomIn } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { getOptimizedVideoPoster, getOptimizedVideoSrc } from '../lib/network';
+import { OptimizedPicture } from './OptimizedPicture';
 import { ProductCard } from './ProductCard';
 
 const VIEW_LABELS = ['Normal View 1', 'Normal View 2', 'Model Wearing', 'Features'];
@@ -88,20 +90,22 @@ export const ProductDetailPage: React.FC = () => {
               >
                 {showVideo && product.videoUrl ? (
                   <video
-                    src={product.videoUrl}
-                    poster={images[0]}
+                    src={getOptimizedVideoSrc(product.videoUrl)}
+                    poster={getOptimizedVideoPoster(product.videoUrl, images[0])}
                     controls
                     autoPlay
                     muted
                     loop
                     playsInline
+                    preload="metadata"
                     className="w-full h-full object-contain bg-[#241C15]"
                   />
                 ) : (
-                  <img
+                  <OptimizedPicture
                     src={images[activeMediaIdx] || images[0]}
                     alt={`${product.name} ${product.volume} - ${VIEW_LABELS[activeMediaIdx] || `View ${activeMediaIdx + 1}`}`}
-                    referrerPolicy="no-referrer"
+                    priority
+                    sizes="(max-width: 1024px) 95vw, 780px"
                     style={
                       zoomed
                         ? {
@@ -151,10 +155,11 @@ export const ProductDetailPage: React.FC = () => {
                         : 'border-[#D8B476]/35 group-hover:border-[#E8C58E]/75'
                     }`}
                   >
-                    <img
+                    <OptimizedPicture
                       src={imgUrl}
                       alt={`${product.name} ${VIEW_LABELS[idx] || `view ${idx + 1}`}`}
-                      referrerPolicy="no-referrer"
+                      thumbOnly
+                      sizes="80px"
                       className={`w-full h-full object-cover ${idx === 2 ? 'object-top' : 'object-center'}`}
                     />
                   </div>

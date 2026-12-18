@@ -21,7 +21,7 @@ export const Navbar: React.FC = () => {
   const wishlistCount = wishlist.length;
 
   return (
-    <header className="sticky top-0 z-40 royal-navbar-mocha backdrop-blur-md border-b border-[#D8B476]/20">
+    <header className="sticky top-0 z-40 royal-navbar-mocha max-md:backdrop-blur-none lg:backdrop-blur-md border-b border-[#D8B476]/20">
       <AnnouncementStrip />
       <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 h-16 sm:h-[72px] flex items-center justify-between gap-3 sm:gap-6">
         {/* Left Zone: Hamburger Menu + Enlarged Original Brand Logo */}

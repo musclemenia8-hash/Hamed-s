@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { OptimizedPicture } from './OptimizedPicture';
 
 export const SearchOverlay: React.FC = () => {
   const { isSearchOpen, setIsSearchOpen, products, navigate, setShopSearchQuery } = useStore();
@@ -63,12 +64,15 @@ export const SearchOverlay: React.FC = () => {
                 className="w-full px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[#D99B84]/15 transition-colors text-left cursor-pointer"
               >
                 <div className="flex items-center gap-4 min-w-0">
-                  <img
-                    src={product.images[0]}
-                    alt={product.name}
-                    referrerPolicy="no-referrer"
-                    className="w-14 h-12 rounded-md object-cover bg-[#241C16] border border-[#E2BA82]/30 shrink-0"
-                  />
+                  <div className="w-14 h-12 rounded-md overflow-hidden bg-[#241C16] border border-[#E2BA82]/30 shrink-0">
+                    <OptimizedPicture
+                      src={product.images[0]}
+                      alt={product.name}
+                      thumbOnly
+                      sizes="64px"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                   <div className="min-w-0">
                     <p className="font-serif-display text-lg text-[#FAF3EA] tracking-wide truncate">
                       {product.name}

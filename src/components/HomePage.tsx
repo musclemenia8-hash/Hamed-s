@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { HERO_DEFAULT_VIDEOS, HERO_FALLBACK_SLIDES } from '../data/seedDefaults';
 import { CinematicMediaBlock, MediaSlide } from './CinematicMediaBlock';
+import { OptimizedPicture } from './OptimizedPicture';
 import { ProductCard } from './ProductCard';
 import { ReviewsSection } from './ReviewsSection';
 import { ShopCatalogSection } from './ShopCatalogSection';
@@ -48,10 +49,10 @@ export const HomePage: React.FC = () => {
   const visibleCategories = showAllCategories ? categories : categories.slice(0, 2);
 
   const bestSellers = products.filter((p) => p.isBestSeller);
-  const visibleBestSellers = showAllBestSellers ? bestSellers : bestSellers.slice(0, 2);
+  const visibleBestSellers = showAllBestSellers ? bestSellers : bestSellers.slice(0, 6);
 
   const newArrivals = products.filter((p) => p.isNewArrival);
-  const visibleNewArrivals = showAllNewArrivals ? newArrivals : newArrivals.slice(0, 2);
+  const visibleNewArrivals = showAllNewArrivals ? newArrivals : newArrivals.slice(0, 6);
 
   const heroVideosToPlay =
     settings.heroVideos && settings.heroVideos.length > 0
@@ -133,7 +134,7 @@ export const HomePage: React.FC = () => {
       >
         <div className="rounded-[12px] overflow-hidden border border-[#E5C180]/38 bg-[#3A2920] p-[6px] sm:p-[10px] shadow-[0_18px_42px_rgba(18,10,6,0.34)]">
           <div className="grid grid-cols-2 sm:grid-cols-12 gap-[6px] sm:gap-[10px]">
-            {EDITORIAL_COLLAGE_ITEMS.map((item) => (
+            {EDITORIAL_COLLAGE_ITEMS.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
@@ -141,11 +142,11 @@ export const HomePage: React.FC = () => {
                 aria-label={`Explore ${item.productId.toUpperCase()} fragrance`}
                 className={`group relative ${item.spanClass} aspect-[4/3] sm:aspect-auto sm:h-[235px] md:h-[275px] lg:h-[310px] rounded-[6px] overflow-hidden bg-[#241A15] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C180]`}
               >
-                <img
+                <OptimizedPicture
                   src={item.src}
                   alt={item.alt}
-                  referrerPolicy="no-referrer"
-                  decoding="async"
+                  priority={idx < 2}
+                  sizes="(max-width: 640px) 48vw, (max-width: 1024px) 55vw, 660px"
                   className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                 />
               </button>
@@ -182,11 +183,11 @@ export const HomePage: React.FC = () => {
               >
                 <div className="w-[74px] h-[74px] sm:w-[88px] sm:h-[88px] rounded-full p-[3px] border border-[#E5C180]/75 group-hover:border-[#F6DBA4] transition-all duration-300 bg-gradient-to-br from-[#E2BA78]/30 to-[#3D2C22] shadow-[0_0_16px_rgba(235,198,136,0.22),0_8px_18px_rgba(22,12,7,0.32)] group-hover:-translate-y-0.5">
                   <div className="w-full h-full rounded-full overflow-hidden bg-[#2E211B]">
-                    <img
+                    <OptimizedPicture
                       src={cat.imageUrl}
                       alt={cat.name}
-                      referrerPolicy="no-referrer"
-                      decoding="async"
+                      thumbOnly
+                      sizes="96px"
                       className={`w-full h-full object-cover ${
                         isPortrait ? 'object-top' : 'object-center'
                       } transition-transform duration-500 group-hover:scale-[1.03]`}
@@ -277,12 +278,10 @@ export const HomePage: React.FC = () => {
               >
                 <div className="p-2.5 pb-0">
                   <div className="aspect-[4/3] rounded-[9px] bg-[#2B221B] border border-[#E2BA82]/55 overflow-hidden">
-                    <img
+                    <OptimizedPicture
                       src={cat.imageUrl}
                       alt={cat.name}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      decoding="async"
+                      sizes="(max-width: 640px) 92vw, 380px"
                       className={`w-full h-full object-cover ${
                         isPortrait ? 'object-top' : 'object-center'
                       } transition-transform duration-500 group-hover:scale-[1.015]`}
@@ -368,7 +367,7 @@ export const HomePage: React.FC = () => {
           </div>
         )}
 
-        {bestSellers.length > 2 && (
+        {bestSellers.length > 6 && (
           <div className="mt-8 text-center">
             <button
               type="button"
@@ -422,7 +421,7 @@ export const HomePage: React.FC = () => {
           </div>
         )}
 
-        {newArrivals.length > 2 && (
+        {newArrivals.length > 6 && (
           <div className="mt-8 text-center">
             <button
               type="button"

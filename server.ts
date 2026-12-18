@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 
@@ -19,6 +20,16 @@ const ai = new GoogleGenAI({
 async function createApp() {
   const app = express();
   app.use(express.json({ limit: '12mb' }));
+
+  app.use('/assets/opt', (req, res, next) => {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    next();
+  });
+
+  app.use('/assets/aistudio', (req, res, next) => {
+    res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    next();
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
@@ -154,10 +165,42 @@ async function createApp() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use((req, res, next) => {
+      const acceptEnc = String(req.headers['accept-encoding'] || '');
+      const isCompressible = /\.(js|css|html|json|svg|txt)$/i.test(req.path) || req.path === '/';
+      if (!isCompressible || !acceptEnc.includes('gzip')) {
+        return next();
+      }
+      const origSend = res.send.bind(res);
+      res.send = ((body: unknown) => {
+        if (typeof body === 'string' || Buffer.isBuffer(body)) {
+          const buf = Buffer.isBuffer(body) ? body : Buffer.from(body);
+          if (buf.length > 1024) {
+            res.setHeader('Content-Encoding', 'gzip');
+            res.setHeader('Vary', 'Accept-Encoding');
+            return res.end(zlib.gzipSync(buf, { level: 6 }));
+          }
+        }
+        return origSend(body);
+      }) as typeof res.send;
+      next();
+    });
+
+    app.use(
+      express.static(distPath, {
+        maxAge: '1y',
+        immutable: true,
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
       const indexFile = path.join(distPath, 'index.html');
       if (fs.existsSync(indexFile)) {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         res.sendFile(indexFile);
       } else {
         res.status(404).send('Application build not found.');

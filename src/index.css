@@ -12,8 +12,19 @@
     color: #FAF3EA;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
+    touch-action: manipulation;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    touch-action: manipulation;
+  }
+
+  button, a, select, input {
+    touch-action: manipulation;
   }
 
   h1, h2, h3, .font-serif-display {
@@ -272,8 +283,49 @@
   animation-play-state: paused;
 }
 
+/* Lightweight CLS-free Skeleton Pulse */
+@keyframes skeletonPulse {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.skeleton-pulse {
+  animation: skeletonPulse 1.5s ease-in-out infinite;
+}
+
+/* Mobile FPS optimization: skip expensive backdrop blur on mobile viewports */
+@media (max-width: 767px) {
+  .floating-peach-nav {
+    backdrop-filter: none;
+  }
+}
+
+/* Adaptive degradation for 2G/3G, Data Saver, and low-end Android smartphones */
+html[data-network="slow"] .animate-marquee-ltr {
+  animation: none;
+}
+
+html[data-network="slow"] .floating-peach-nav,
+html[data-network="slow"] [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-network="slow"] .dusty-peach-card,
+html[data-network="slow"] .card-3d-shell,
+html[data-network="slow"] .btn-chocolate,
+html[data-network="slow"] .btn-chocolate-secondary,
+html[data-network="slow"] .btn-chocolate-outline {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee-ltr {
+  .animate-marquee-ltr,
+  .skeleton-pulse {
     animation: none;
   }
   * {

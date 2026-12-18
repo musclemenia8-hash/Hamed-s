@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Eye, Heart, ShoppingCart } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Product } from '../types/store';
+import { OptimizedPicture } from './OptimizedPicture';
 
 interface ProductCardProps {
   product: Product;
@@ -26,12 +27,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             aria-label={`View details for ${product.name}`}
           >
             {!imgFailed && product.images[0] ? (
-              <img
+              <OptimizedPicture
                 src={product.images[0]}
                 alt={`${product.name} ${product.volume} luxury attar & perfume`}
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                decoding="async"
+                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 320px"
                 onError={() => setImgFailed(true)}
                 className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
               />
